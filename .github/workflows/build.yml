@@ -35,7 +35,7 @@ jobs:
       - name: Create Release
         run: |
           gh release create latest dist/*.exe `
-            --title "電腦維修系統 最新版" `
+            --title "電腦公司會員管理＋配件庫存系統 最新版" `
             --notes "## 下載安裝`n`n點下方 Assets 裡的 .exe 檔案下載安裝。`n`n安裝完成後直接開啟使用，不需要網路、不需要帳號。`n資料存在本機，可透過「備份資料」功能匯出 / 還原。" `
             --latest
         env:

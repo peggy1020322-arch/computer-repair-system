@@ -7,7 +7,7 @@ function createWindow() {
     height: 800,
     minWidth: 900,
     minHeight: 600,
-    title: '電腦維修系統',
+    title: '電腦公司會員管理＋配件庫存系統',
     webPreferences: {
       nodeIntegration: false,
       contextIsolation: true
