@@ -23,9 +23,19 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Upload installer
-        uses: actions/upload-artifact@v4
+      - name: Release
+        uses: softprops/action-gh-release@v2
         with:
-          name: windows-installer
-          path: dist/*.exe
-          retention-days: 30
+          tag_name: latest
+          name: 電腦維修系統 最新版
+          body: |
+            ## 下載安裝
+
+            點下方 **Assets** 裡的 `.exe` 檔案即可下載安裝。
+
+            安裝完成後直接開啟使用，不需要網路、不需要帳號。
+            資料存在本機，可透過「備份資料」功能匯出 / 還原。
+          files: dist/*.exe
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
