@@ -1,0 +1,1573 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>電腦維修會員系統</title>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; }
+:root {
+  --accent: #2f6fed;
+  --accent-soft: rgba(47,111,237,0.11);
+  --bg: #f7f8fa;
+  --card: #fff;
+  --border: #edf0f3;
+  --border-input: #e3e6ea;
+  --text: #1a2030;
+  --text-2: #3a4048;
+  --text-3: #5a626c;
+  --text-4: #9aa0a8;
+  --sidebar-w: 230px;
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'Noto Sans TC', -apple-system, sans-serif;
+  --radius: 12px;
+  --radius-lg: 16px;
+}
+body { font-family: var(--sans); background: var(--bg); color: var(--text); display: flex; min-height: 100vh; font-size: 14px; }
+
+/* ──────────── SIDEBAR ──────────── */
+.sidebar {
+  width: var(--sidebar-w); flex: none;
+  background: #fbfcfd; border-right: 1px solid var(--border);
+  display: flex; flex-direction: column;
+  position: sticky; top: 0; height: 100vh;
+  padding: 20px 12px; overflow: hidden;
+}
+.sb-logo { display: flex; align-items: center; gap: 11px; padding: 0 7px 20px; border-bottom: 1px solid var(--border); margin-bottom: 12px; }
+.sb-icon { width: 38px; height: 38px; border-radius: 11px; background: var(--accent); display: flex; align-items: center; justify-content: center; color: #fff; font-weight: 900; font-size: 18px; flex: none; }
+.sb-title { font-weight: 900; font-size: 15px; line-height: 1.2; }
+.sb-sub { font-size: 12px; color: var(--text-4); margin-top: 2px; }
+.nav { display: flex; flex-direction: column; gap: 3px; }
+.nav-item {
+  display: flex; align-items: center; gap: 10px;
+  padding: 10px 12px; border-radius: 10px;
+  font-size: 14px; cursor: pointer; color: var(--text-3); font-weight: 500;
+  transition: background .12s, color .12s; user-select: none;
+}
+.nav-item:hover { background: var(--bg); }
+.nav-item.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
+.nav-dot { width: 7px; height: 7px; border-radius: 50%; background: #cdd2d8; flex: none; transition: background .12s; }
+.nav-item.active .nav-dot { background: var(--accent); }
+.sb-footer {
+  margin-top: auto; display: flex; align-items: center; gap: 9px;
+  padding: 9px 12px; border-radius: 10px; background: var(--bg);
+}
+.avatar-sm { width: 32px; height: 32px; border-radius: 50%; background: #d5dbe2; display: flex; align-items: center; justify-content: center; font-weight: 700; color: var(--text-3); font-size: 12px; flex: none; }
+.sb-name { font-size: 14px; font-weight: 700; }
+.sb-role { font-size: 12px; color: var(--text-4); }
+.sb-backup { display: flex; flex-direction: column; gap: 4px; margin-bottom: 8px; }
+.sb-tool-btn { display: block; width: 100%; padding: 8px 12px; border-radius: 9px; border: 1px solid var(--border-input); background: var(--card); color: var(--text-3); font-size: 13px; font-weight: 600; cursor: pointer; font-family: var(--sans); text-align: left; transition: all .12s; }
+.sb-tool-btn:hover { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+/* ──────────── MAIN ──────────── */
+main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.page-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 28px; border-bottom: 1px solid var(--border); background: var(--card);
+  position: sticky; top: 0; z-index: 10; gap: 14px;
+}
+.header-left .back-link { font-size: 13px; color: var(--text-4); cursor: pointer; display: inline-flex; align-items: center; gap: 4px; margin-bottom: 5px; }
+.header-left .back-link:hover { color: var(--accent); }
+.page-title { font-size: 22px; font-weight: 900; line-height: 1.1; }
+.page-sub { font-size: 13px; color: var(--text-4); margin-top: 2px; }
+.header-actions { display: flex; gap: 10px; align-items: center; flex-shrink: 0; }
+.page-body { padding: 22px 28px; flex: 1; }
+
+/* ──────────── SEARCH ──────────── */
+.search-wrap { display: flex; align-items: center; gap: 7px; padding: 9px 13px; border: 1px solid var(--border-input); border-radius: 10px; background: var(--bg); width: 200px; }
+.search-wrap svg { flex: none; }
+.search-wrap input { border: none; background: transparent; font-size: 14px; font-family: var(--sans); color: var(--text); outline: none; width: 100%; }
+.search-wrap input::placeholder { color: var(--text-4); }
+
+/* ──────────── BUTTONS ──────────── */
+.btn { border: none; padding: 9px 16px; border-radius: var(--radius); font-weight: 700; font-size: 14px; cursor: pointer; font-family: var(--sans); transition: opacity .12s; white-space: nowrap; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { opacity: .85; }
+.btn-ghost { background: var(--card); border: 1px solid var(--border-input); color: var(--text-3); }
+.btn-ghost:hover { background: var(--bg); }
+.btn-danger { background: #fff0f0; border: none; color: #d9363e; }
+.btn-danger:hover { background: #ffe0e0; }
+.btn-sm { padding: 6px 11px; font-size: 13px; border-radius: 8px; }
+
+/* ──────────── STATS ──────────── */
+.stats-grid { display: grid; grid-template-columns: repeat(4,1fr); gap: 12px; margin-bottom: 18px; }
+.stat-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px 18px; }
+.stat-label { font-size: 13px; color: var(--text-4); }
+.stat-val { font-size: 30px; font-weight: 900; font-family: var(--mono); line-height: 1; margin-top: 7px; }
+.stat-val .u { font-size: 13px; font-weight: 500; color: var(--text-4); font-family: var(--sans); }
+.stat-note { font-size: 12px; margin-top: 5px; color: var(--text-4); }
+
+/* ──────────── TABLE ──────────── */
+.card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); overflow: hidden; }
+.card-header { display: flex; align-items: center; justify-content: space-between; padding: 13px 20px; border-bottom: 1px solid var(--border); font-weight: 900; font-size: 15px; }
+.card-link { font-size: 13px; color: var(--accent); font-weight: 700; cursor: pointer; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+thead th { padding: 10px 18px; text-align: left; color: var(--text-4); font-size: 12px; font-weight: 600; background: #fafbfc; border-bottom: 1px solid var(--border); }
+tbody tr { border-bottom: 1px solid #f4f5f7; cursor: pointer; transition: background .1s; }
+tbody tr:last-child { border-bottom: none; }
+tbody tr:hover { background: #f8f9fb; }
+tbody td { padding: 11px 18px; }
+.td-name { display: flex; align-items: center; gap: 9px; font-weight: 700; }
+.td-mono { font-family: var(--mono); color: var(--text-2); }
+.td-muted { color: var(--text-3); }
+.td-truncate { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); }
+
+/* ──────────── MEMBER CARDS ──────────── */
+.members-grid { display: grid; grid-template-columns: repeat(auto-fill,minmax(270px,1fr)); gap: 14px; }
+.member-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 17px; cursor: pointer; display: flex; flex-direction: column; gap: 12px; transition: box-shadow .15s, transform .1s; }
+.member-card:hover { box-shadow: 0 5px 18px -6px rgba(20,30,60,.15); transform: translateY(-1px); }
+.mc-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.mc-info { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.mc-name { font-weight: 900; font-size: 15px; }
+.mc-since { font-size: 12px; color: var(--text-4); margin-top: 2px; }
+.mc-phone { font-family: var(--mono); font-size: 13.5px; color: var(--text-2); display: flex; align-items: center; gap: 6px; }
+.mc-stats { display: flex; gap: 7px; }
+.mc-stat { flex: 1; background: #fafbfc; border-radius: 9px; padding: 8px 10px; }
+.mc-stat-label { font-size: 11px; color: var(--text-4); }
+.mc-stat-val { font-size: 13.5px; font-weight: 900; margin-top: 2px; font-family: var(--mono); }
+.mc-last { border-top: 1px solid #f1f3f5; padding-top: 10px; }
+.mc-last-label { font-size: 11px; color: var(--text-4); margin-bottom: 3px; }
+.mc-last-text { font-size: 13px; color: var(--text-2); line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+
+/* ──────────── BADGE ──────────── */
+.badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; white-space: nowrap; flex: none; display: inline-block; }
+
+/* ──────────── INIT CIRCLE ──────────── */
+.init { border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; flex: none; background: var(--accent-soft); color: var(--accent); }
+
+/* ──────────── FILTER CHIPS ──────────── */
+.filter-row { display: flex; gap: 7px; margin-bottom: 16px; flex-wrap: wrap; }
+.chip { padding: 6px 13px; border-radius: 20px; font-size: 13px; font-weight: 700; cursor: pointer; border: 1px solid var(--border-input); background: var(--card); color: var(--text-3); transition: all .1s; font-family: var(--sans); }
+.chip.active { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+/* ──────────── FORM ──────────── */
+.form-card { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 24px; max-width: 720px; }
+.form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-label { font-size: 13px; font-weight: 700; color: var(--text-2); }
+.form-input, .form-textarea {
+  padding: 10px 12px; border: 1px solid var(--border-input); border-radius: var(--radius);
+  font-size: 14px; font-family: var(--sans); color: var(--text); outline: none; background: var(--card);
+  transition: border-color .12s;
+}
+.form-input:focus, .form-textarea:focus { border-color: var(--accent); }
+.form-input.mono { font-family: var(--mono); }
+.form-input[readonly] { background: #fafbfc; color: var(--text-3); }
+.input-prefix-wrap { display: flex; align-items: center; border: 1px solid var(--border-input); border-radius: var(--radius); overflow: hidden; transition: border-color .12s; }
+.input-prefix-wrap:focus-within { border-color: var(--accent); }
+.input-prefix { padding: 10px 11px 10px 12px; font-weight: 700; font-size: 13px; color: var(--text-4); background: #fafbfc; border-right: 1px solid var(--border-input); white-space: nowrap; }
+.input-prefix-wrap .form-input { border: none; border-radius: 0; flex: 1; min-width: 0; }
+.input-prefix-wrap .form-input:focus { border: none; outline: none; }
+.form-textarea { resize: vertical; line-height: 1.6; }
+.form-status-row { display: flex; gap: 7px; flex-wrap: wrap; }
+.status-btn { border: 1px solid var(--border-input); background: var(--card); padding: 7px 14px; border-radius: 9px; font-size: 13px; font-weight: 700; cursor: pointer; font-family: var(--sans); transition: all .1s; }
+.form-footer { display: flex; gap: 10px; margin-top: 20px; padding-top: 18px; border-top: 1px solid #f1f3f5; }
+
+.lookup-box { border-radius: 9px; padding: 9px 12px; font-size: 13px; margin-top: 5px; display: none; line-height: 1.5; }
+.lookup-box.show { display: block; }
+.lookup-found { background: #f0f7ff; border: 1px solid #bdd4f8; color: var(--text-2); }
+.lookup-new { background: #fffbec; border: 1px solid #f0d87a; color: var(--text-2); }
+
+/* ──────────── HISTORY ──────────── */
+.history-hero { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
+.hero-left { display: flex; align-items: center; gap: 13px; }
+.hero-name { font-size: 20px; font-weight: 900; }
+.hero-phone { font-size: 14px; color: var(--text-2); font-family: var(--mono); margin-top: 3px; }
+
+.timeline { display: flex; flex-direction: column; padding: 4px 0; }
+.tl-row { display: flex; gap: 14px; }
+.tl-left { display: flex; flex-direction: column; align-items: center; flex: none; }
+.tl-dot { width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 14px; flex: none; }
+.tl-bar { width: 2px; flex: 1; background: #edf0f3; margin: 4px 0; min-height: 16px; }
+.tl-body { flex: 1; padding-bottom: 20px; }
+.tl-meta { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.tl-date { font-size: 15px; font-weight: 700; font-family: var(--mono); }
+.tl-nth { font-size: 12px; color: var(--text-4); }
+.tl-desc { font-size: 14px; color: var(--text-2); margin-top: 6px; line-height: 1.6; }
+.tl-cost { font-size: 13px; color: var(--text-4); margin-top: 4px; }
+.tl-cost b { font-family: var(--mono); color: var(--text-2); font-weight: 600; }
+.tl-actions { display: flex; gap: 6px; margin-top: 7px; }
+.tl-btn { font-size: 12px; color: var(--text-4); background: none; border: 1px solid var(--border-input); border-radius: 7px; padding: 4px 9px; cursor: pointer; font-family: var(--sans); transition: all .1s; }
+.tl-btn:hover { color: var(--text); background: var(--bg); }
+.tl-btn.del:hover { color: #d9363e; border-color: #fecdd3; background: #fff8f8; }
+
+/* ──────────── EMPTY ──────────── */
+.empty { text-align: center; padding: 50px 20px; color: var(--text-4); }
+.empty-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-text { font-size: 14px; }
+
+/* ──────────── TOAST ──────────── */
+.toast { position: fixed; bottom: 20px; right: 20px; background: #1a2030; color: #fff; padding: 10px 16px; border-radius: 11px; font-size: 14px; font-weight: 500; z-index: 9999; transform: translateY(60px); opacity: 0; transition: transform .22s, opacity .22s; pointer-events: none; }
+.toast.show { transform: translateY(0); opacity: 1; }
+
+/* ──────────── MODALS ──────────── */
+.overlay { display: none; position: fixed; inset: 0; background: rgba(10,20,40,.32); z-index: 1000; align-items: center; justify-content: center; backdrop-filter: blur(2px); }
+.overlay.show { display: flex; }
+.modal { background: var(--card); border-radius: 16px; padding: 24px; max-width: 440px; width: 90%; box-shadow: 0 18px 55px rgba(0,0,0,.17); }
+.modal-title { font-size: 16px; font-weight: 900; margin-bottom: 15px; }
+.modal-body { display: flex; flex-direction: column; gap: 13px; }
+.modal-footer { display: flex; gap: 9px; margin-top: 20px; }
+.modal-msg { color: var(--text-3); font-size: 14px; line-height: 1.65; }
+
+/* ──────────── BULK SELECT ──────────── */
+.mc-checkbox { position: absolute; top: 12px; left: 12px; width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--border-input); background: #fff; display: flex; align-items: center; justify-content: center; transition: all .12s; flex: none; }
+.member-card { position: relative; }
+.member-card.selected { border-color: var(--accent); box-shadow: 0 0 0 3px var(--accent-soft); }
+.member-card.selected .mc-checkbox { background: var(--accent); border-color: var(--accent); }
+.mc-checkbox svg { display: none; }
+.member-card.selected .mc-checkbox svg { display: block; }
+.bulk-bar { display: flex; align-items: center; justify-content: space-between; padding: 10px 14px; background: #eaf1fe; border: 1px solid #bdd4f8; border-radius: 11px; margin-bottom: 14px; }
+.bulk-info { font-size: 13.5px; font-weight: 700; color: var(--accent); }
+.bulk-actions { display: flex; gap: 8px; }
+.btn-select { background: var(--bg); border: 1px solid var(--border-input); color: var(--text-3); }
+.btn-select.active { background: var(--accent-soft); border-color: transparent; color: var(--accent); }
+
+/* ──────────── QUICK CHIPS ──────────── */
+.quick-chips { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 6px; }
+.qchip { padding: 3px 9px; border-radius: 20px; font-size: 11.5px; border: 1px solid var(--border-input); background: var(--bg); color: var(--text-3); cursor: pointer; font-family: var(--sans); transition: all .1s; white-space: nowrap; }
+.qchip:hover { background: var(--accent-soft); color: var(--accent); border-color: transparent; }
+
+/* ──────────── CHART ──────────── */
+.chart-wrap { padding: 12px 20px 14px; }
+.chart-bars { display: flex; align-items: flex-end; gap: 10px; height: 96px; }
+.chart-col { display: flex; flex-direction: column; align-items: center; gap: 4px; flex: 1; }
+.chart-val { font-size: 11px; color: var(--text-4); font-family: var(--mono); height: 16px; display: flex; align-items: flex-end; }
+.chart-bar { width: 100%; border-radius: 4px 4px 0 0; transition: opacity .1s; min-height: 2px; }
+.chart-bar:hover { opacity: .8; }
+.chart-label { font-size: 12px; color: var(--text-4); margin-top: 5px; }
+.chart-baseline { border-top: 1px solid var(--border); margin-top: 0; }
+
+/* ──────────── INVENTORY ──────────── */
+.inv-table { width: 100%; border-collapse: collapse; }
+.inv-table th { text-align: left; font-size: 12px; font-weight: 700; color: var(--text-4); text-transform: uppercase; letter-spacing: .04em; padding: 10px 16px; border-bottom: 1px solid var(--border); white-space: nowrap; }
+.inv-table td { padding: 13px 16px; border-bottom: 1px solid var(--border); font-size: 14px; vertical-align: middle; }
+.inv-row:last-child td { border-bottom: none; }
+.inv-row:hover td { background: var(--bg); cursor: pointer; }
+.inv-name { font-weight: 700; color: var(--text); }
+.stock-badge { display: inline-flex; align-items: center; justify-content: center; min-width: 36px; padding: 3px 10px; border-radius: 20px; font-family: var(--mono); font-weight: 700; font-size: 13px; background: #e8f5e9; color: #2e7d32; }
+.stock-badge.low { background: #fff8e1; color: #c27a00; }
+.stock-badge.out { background: #ffebee; color: #c62828; }
+.inv-summary { display: flex; gap: 20px; margin-bottom: 18px; }
+.inv-stat { background: var(--card); border: 1px solid var(--border); border-radius: var(--radius); padding: 14px 20px; flex: 1; }
+.inv-stat-label { font-size: 12px; color: var(--text-4); font-weight: 700; text-transform: uppercase; letter-spacing: .04em; }
+.inv-stat-val { font-size: 22px; font-weight: 900; margin-top: 4px; font-family: var(--mono); }
+
+@media print {
+  .sidebar, .header-actions, .tl-actions, .form-footer, #del-member-btn { display: none !important; }
+}
+</style>
+</head>
+<body>
+
+<!-- ── SIDEBAR ── -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-icon">修</div>
+    <div>
+      <div class="sb-title">維修小幫手</div>
+      <div class="sb-sub">會員記錄系統</div>
+    </div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+  <div class="sb-backup">
+    <button class="sb-tool-btn" id="btn-export">⬇ 備份資料</button>
+    <label class="sb-tool-btn" id="btn-import-label">⬆ 還原資料<input type="file" id="import-file" accept=".json" style="display:none;"></label>
+  </div>
+  <div class="sb-footer">
+    <div class="avatar-sm">老</div>
+    <div>
+      <div class="sb-name">老闆</div>
+      <div class="sb-role">店主</div>
+    </div>
+  </div>
+</aside>
+
+<!-- ── MAIN ── -->
+<main id="main"></main>
+
+<!-- ── TOAST ── -->
+<div class="toast" id="toast"></div>
+
+<!-- ── EDIT MODAL ── -->
+<div class="overlay" id="editOverlay">
+  <div class="modal">
+    <div class="modal-title">編輯維修紀錄</div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">維修日期</label>
+        <input type="date" class="form-input mono" id="e-date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">設備型號</label>
+        <input class="form-input" id="e-device" placeholder="例：ASUS 筆電、自組桌機">
+      </div>
+      <div class="form-group">
+        <label class="form-label">維修內容</label>
+        <textarea class="form-textarea" id="e-content" rows="3"></textarea>
+      </div>
+      <div class="form-group">
+        <label class="form-label">維修金額（NT$）</label>
+        <input type="number" class="form-input mono" id="e-cost" min="0">
+      </div>
+      <div class="form-group">
+        <label class="form-label">狀態</label>
+        <div class="form-status-row" id="e-status-row"></div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="e-save">儲存</button>
+      <button class="btn btn-ghost" id="e-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── EDIT MEMBER MODAL ── -->
+<div class="overlay" id="editMemberOverlay">
+  <div class="modal">
+    <div class="modal-title">編輯會員資料</div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">姓名</label>
+        <input class="form-input" id="em-name" placeholder="請輸入姓名">
+      </div>
+      <div class="form-group">
+        <label class="form-label">電話</label>
+        <input class="form-input mono" id="em-phone" placeholder="0912-345-678">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="em-save">儲存</button>
+      <button class="btn btn-ghost" id="em-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── PURCHASE MODAL ── -->
+<div class="overlay" id="purchaseOverlay">
+  <div class="modal">
+    <div class="modal-title" id="pm-title">進貨</div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">日期</label>
+        <input class="form-input mono" id="pm-date" type="date">
+      </div>
+      <div class="form-group">
+        <label class="form-label">型號 / 規格</label>
+        <input class="form-input" id="pm-model" placeholder="例：Samsung 970 EVO 1TB、DDR4 16GB">
+      </div>
+      <div class="form-group">
+        <label class="form-label">供應商</label>
+        <input class="form-input" id="pm-supplier" placeholder="供應商名稱">
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;">
+        <div class="form-group">
+          <label class="form-label">數量</label>
+          <input class="form-input mono" id="pm-qty" type="number" min="1" placeholder="0">
+        </div>
+        <div class="form-group">
+          <label class="form-label">單價 (NT$)</label>
+          <input class="form-input mono" id="pm-price" type="number" min="0" placeholder="0">
+        </div>
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="pm-save">儲存</button>
+      <button class="btn btn-ghost" id="pm-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── ADD PART MODAL ── -->
+<div class="overlay" id="addPartOverlay">
+  <div class="modal">
+    <div class="modal-title">新增零件</div>
+    <div class="modal-body">
+      <div class="form-group">
+        <label class="form-label">零件名稱</label>
+        <input class="form-input" id="ap-name" placeholder="例：電容、散熱膏">
+      </div>
+      <div class="form-group">
+        <label class="form-label">預設供應商</label>
+        <input class="form-input" id="ap-supplier" placeholder="選填">
+      </div>
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-primary" id="ap-save">新增</button>
+      <button class="btn btn-ghost" id="ap-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── CONFIRM MODAL ── -->
+<div class="overlay" id="confirmOverlay">
+  <div class="modal">
+    <div class="modal-title" id="confirm-title">確認刪除</div>
+    <p class="modal-msg" id="confirm-msg"></p>
+    <div class="modal-footer">
+      <button class="btn btn-danger" id="confirm-ok">確認刪除</button>
+      <button class="btn btn-ghost" id="confirm-cancel">取消</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ────────────────────────────────────────────
+//  CONSTANTS & HELPERS
+// ────────────────────────────────────────────
+const STORAGE = 'repair_crm_v1';
+const STATUSES = ['待報價','維修中','待取件','已完成'];
+const PAL = {
+  '待報價': { bg:'#eef0f3', fg:'#5a626c' },
+  '維修中': { bg:'#eaf1fe', fg:'#2f6fed' },
+  '待取件': { bg:'#fdf1e0', fg:'#d97706' },
+  '已完成': { bg:'#e5f4ec', fg:'#1f8a5b' },
+};
+
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2,6); }
+function esc(s){ return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function today(){ return new Date().toISOString().slice(0,10); }
+function fmtDate(iso){ return iso ? iso.replace(/-/g,'/') : '—'; }
+function fmtMoney(n){ return Number(n||0).toLocaleString(); }
+function ym(iso){ return iso ? iso.slice(0,7).replace('-','/') : ''; }
+function badge(st){ const p=PAL[st]||PAL['已完成']; return `<span class="badge" style="background:${p.bg};color:${p.fg};">${esc(st)}</span>`; }
+function initCircle(name,size=36){ const fs=Math.round(size*.4); return `<div class="init" style="width:${size}px;height:${size}px;font-size:${fs}px;">${esc(name.charAt(0))}</div>`; }
+function latestRec(m){ return m.records.slice().sort((a,b)=>b.date.localeCompare(a.date))[0]; }
+function totalSpent(m){ return m.records.reduce((s,r)=>s+Number(r.cost||0),0); }
+function normalizePhone(p){ return (p||'').replace(/[-\s]/g,''); }
+
+// ────────────────────────────────────────────
+//  DATA
+// ────────────────────────────────────────────
+const QUICK_ITEMS = ['換SSD','重灌系統','清灰除塵','換電池','中毒清除','更換螢幕','升級記憶體','資料救援','鍵盤維修','主機板檢測','更換電源','顯示卡問題'];
+
+const SAMPLE = [
+  { id:'m1', name:'陳志明', phone:'0912-345-678', createdAt:'2024-03-05', records:[
+    { id:'r1', date:'2026-06-28', visitN:3, device:'ASUS ROG 筆電', content:'更換 SSD 並重灌 Windows 系統，資料轉移完成', cost:3200, status:'維修中' },
+    { id:'r2', date:'2025-11-12', visitN:2, device:'ASUS ROG 筆電', content:'清潔散熱模組、更換 CPU 風扇', cost:1200, status:'已完成' },
+    { id:'r3', date:'2024-03-05', visitN:1, device:'ASUS ROG 筆電', content:'開機藍屏檢測、記憶體重插並測試', cost:800, status:'已完成' },
+  ]},
+  { id:'m2', name:'林淑芬', phone:'0928-111-222', createdAt:'2026-06-27', records:[
+    { id:'r4', date:'2026-06-27', visitN:1, device:'Lenovo ThinkPad', content:'筆電無法開機，電源與變壓器檢測', cost:600, status:'待取件' },
+  ]},
+  { id:'m3', name:'王大器', phone:'0910-555-888', createdAt:'2025-01-18', records:[
+    { id:'r5', date:'2026-06-25', visitN:2, device:'自組桌機', content:'記憶體升級 8G → 16G，效能測試', cost:1800, status:'已完成' },
+    { id:'r6', date:'2025-01-18', visitN:1, device:'自組桌機', content:'硬碟壞軌檢測、備份重要資料', cost:1000, status:'已完成' },
+  ]},
+  { id:'m4', name:'張家豪', phone:'0933-246-810', createdAt:'2023-08-21', records:[
+    { id:'r7', date:'2026-06-24', visitN:5, device:'自組桌機', content:'中毒清除、系統最佳化與防毒安裝', cost:1500, status:'已完成' },
+    { id:'r8', date:'2025-09-02', visitN:4, device:'自組桌機', content:'顯示卡驅動衝突排除', cost:500, status:'已完成' },
+    { id:'r9', date:'2025-02-14', visitN:3, device:'自組桌機', content:'更換電源供應器 500W', cost:1600, status:'已完成' },
+    { id:'r10', date:'2024-06-10', visitN:2, device:'自組桌機', content:'機殼清潔、重新走線', cost:400, status:'已完成' },
+    { id:'r11', date:'2023-08-21', visitN:1, device:'自組桌機', content:'組裝新機、灌系統', cost:2500, status:'已完成' },
+  ]},
+  { id:'m5', name:'李美玲', phone:'0955-777-333', createdAt:'2026-06-22', records:[
+    { id:'r12', date:'2026-06-22', visitN:1, device:'HP 桌機', content:'主機板故障檢測，待報價維修', cost:0, status:'待報價' },
+  ]},
+  { id:'m6', name:'黃國榮', phone:'0918-020-304', createdAt:'2024-11-30', records:[
+    { id:'r13', date:'2026-06-20', visitN:4, device:'Dell 筆電', content:'電源供應器更換、開機測試', cost:1600, status:'維修中' },
+    { id:'r14', date:'2025-07-08', visitN:3, device:'Dell 筆電', content:'鍵盤進水維修、更換鍵帽', cost:900, status:'已完成' },
+    { id:'r15', date:'2025-03-15', visitN:2, device:'Dell 筆電', content:'系統重灌、驅動更新', cost:800, status:'已完成' },
+    { id:'r16', date:'2024-11-30', visitN:1, device:'Dell 筆電', content:'螢幕排線鬆脫維修', cost:700, status:'已完成' },
+  ]},
+];
+
+function makeDefaultInventory(){
+  const parts = ['機殼','主機板','CPU','記憶體','顯示卡','傳統硬碟','固態硬碟','電源供應器','鍵盤','滑鼠','鍵鼠組','液晶螢幕'];
+  const suppliers = {'機殼':'撐得住電腦','主機板':'順發','CPU':'網拍'};
+  return parts.map(name=>({id:uid(), name, defaultSupplier:suppliers[name]||'', stock:0, purchases:[]}));
+}
+function loadDB(){
+  try{
+    const r=localStorage.getItem(STORAGE);
+    if(r){
+      const data=JSON.parse(r);
+      if(!data.inventory) data.inventory=makeDefaultInventory();
+      return data;
+    }
+  }catch(e){}
+  return { members: SAMPLE, inventory: makeDefaultInventory() };
+}
+function saveDB(){ localStorage.setItem(STORAGE, JSON.stringify(db)); }
+let db = loadDB();
+
+// ────────────────────────────────────────────
+//  STATE
+// ────────────────────────────────────────────
+let screen = 'dashboard';
+let selectedId = null;
+let searchQ = '';
+let statusFilter = 'all';
+let editCtx = null;
+let confirmCb = null;
+let selectMode = false;
+let bulkSelected = new Set();
+let selectedInvId = null;
+
+// form state persists across phone-lookup re-renders
+let F = { phone:'', name:'', date:today(), visitN:1, device:'', cost:'', content:'', status:'維修中', matched:null };
+
+// ────────────────────────────────────────────
+//  NAVIGATION
+// ────────────────────────────────────────────
+function go(s, id){
+  screen = s;
+  if(id !== undefined) selectedId = id;
+  searchQ = '';
+  statusFilter = 'all';
+  selectMode = false;
+  bulkSelected = new Set();
+  renderAll();
+}
+
+function goNew(prefillId){
+  if(prefillId){
+    const m = db.members.find(x=>x.id===prefillId);
+    if(m) F = { phone:m.phone, name:m.name, date:today(), visitN:m.records.length+1, device:'', cost:'', content:'', status:'維修中', matched:m };
+  } else {
+    F = { phone:'', name:'', date:today(), visitN:1, device:'', cost:'', content:'', status:'維修中', matched:null };
+  }
+  screen = 'form';
+  searchQ = '';
+  statusFilter = 'all';
+  renderAll();
+}
+
+// ────────────────────────────────────────────
+//  RENDER: NAV
+// ────────────────────────────────────────────
+function renderNav(){
+  const items = [{key:'dashboard',label:'儀表板'},{key:'list',label:'會員清單'},{key:'form',label:'新增諮詢'},{key:'inventory',label:'零件庫存'}];
+  const navEl = document.getElementById('nav');
+  navEl.innerHTML = items.map(i=>`
+    <div class="nav-item${screen===i.key?' active':''}" data-s="${i.key}">
+      <span class="nav-dot"></span>${i.label}
+    </div>`).join('');
+  navEl.querySelectorAll('.nav-item').forEach(el=>{
+    el.addEventListener('click',()=>go(el.dataset.s));
+  });
+}
+
+// ────────────────────────────────────────────
+//  REVENUE CHART
+// ────────────────────────────────────────────
+function renderRevenueChart(){
+  const allRecs = db.members.flatMap(m=>m.records);
+  const now = new Date();
+  const months = [];
+  for(let i=5;i>=0;i--){
+    const d = new Date(now.getFullYear(), now.getMonth()-i, 1);
+    const key = d.toISOString().slice(0,7);
+    const lbl = (d.getMonth()+1)+'月';
+    const rev = allRecs.filter(r=>r.date.startsWith(key)&&r.status==='已完成').reduce((s,r)=>s+Number(r.cost||0),0);
+    months.push({key,lbl,rev});
+  }
+  const maxRev = Math.max(...months.map(m=>m.rev),1);
+  const curMon = today().slice(0,7);
+
+  const bars = months.map(m=>{
+    const pct = Math.max(m.rev/maxRev*100, m.rev>0?4:0);
+    const isNow = m.key===curMon;
+    const valStr = m.rev>=10000?(m.rev/10000).toFixed(1)+'萬': m.rev>0?fmtMoney(m.rev):'';
+    return `<div class="chart-col">
+      <div class="chart-val">${valStr}</div>
+      <div class="chart-bar" style="height:${pct}%;background:${isNow?'#2f6fed':'#bdd4f8'};"></div>
+      <div class="chart-label">${m.lbl}</div>
+    </div>`;
+  }).join('');
+
+  return `<div class="card" style="margin-bottom:14px;">
+    <div class="card-header">近 6 個月收入（已完成）</div>
+    <div class="chart-wrap">
+      <div class="chart-bars">${bars}</div>
+      <div class="chart-baseline"></div>
+    </div>
+  </div>`;
+}
+
+// ────────────────────────────────────────────
+//  RENDER: DASHBOARD
+// ────────────────────────────────────────────
+function renderDashboard(){
+  const mon = today().slice(0,7);
+  const allRecs = db.members.flatMap(m=>m.records);
+  const monRecs = allRecs.filter(r=>r.date.startsWith(mon));
+  const active = allRecs.filter(r=>r.status==='維修中'||r.status==='待取件'||r.status==='待報價');
+  const pickup = allRecs.filter(r=>r.status==='待取件').length;
+  const revenue = monRecs.filter(r=>r.status==='已完成').reduce((s,r)=>s+Number(r.cost||0),0);
+  const repeatPct = db.members.length ? Math.round(db.members.filter(m=>m.records.length>1).length/db.members.length*100) : 0;
+
+  const recent = db.members
+    .flatMap(m=>m.records.map(r=>({...r,mn:m.name,mid:m.id,ph:m.phone})))
+    .sort((a,b)=>b.date.localeCompare(a.date)).slice(0,8);
+
+  return `
+  <div class="page-header">
+    <div class="header-left">
+      <div class="page-title">儀表板</div>
+      <div class="page-sub">${fmtDate(today())}</div>
+    </div>
+    <div class="header-actions">
+      ${searchBox('ds-q',searchQ)}
+      <button class="btn btn-primary" id="h-new">＋ 新增諮詢</button>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">本月維修</div>
+        <div class="stat-val">${monRecs.length}<span class="u"> 筆</span></div>
+        <div class="stat-note">已完成 ${monRecs.filter(r=>r.status==='已完成').length} 筆</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">進行中</div>
+        <div class="stat-val">${active.length}<span class="u"> 台</span></div>
+        <div class="stat-note" style="color:#d97706;">● ${pickup} 台待取件</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">本月已收款</div>
+        <div class="stat-val" style="font-size:${revenue>=10000?'20px':'26px'};">${fmtMoney(revenue)}</div>
+        <div class="stat-note">NT$ · 已完成件</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">回頭客比例</div>
+        <div class="stat-val">${repeatPct}<span class="u"> %</span></div>
+        <div class="stat-note" style="color:#1f8a5b;">共 ${db.members.filter(m=>m.records.length>1).length} 位熟客</div>
+      </div>
+    </div>
+    ${renderRevenueChart()}
+    <div class="card">
+      <div class="card-header">
+        最近維修紀錄
+        <span class="card-link" id="view-all">查看全部 →</span>
+      </div>
+      ${recent.length===0 ? emptyState('尚無紀錄') : `
+      <table>
+        <thead><tr>
+          <th>會員</th><th>設備</th><th>維修日期</th><th>次數</th><th>維修內容</th><th>金額</th><th>狀態</th>
+        </tr></thead>
+        <tbody>
+          ${recent.map(r=>`
+            <tr data-mid="${r.mid}">
+              <td><div class="td-name">${initCircle(r.mn,30)} ${esc(r.mn)}</div></td>
+              <td class="td-muted" style="font-size:12px;">${esc(r.device||'—')}</td>
+              <td><div class="td-mono">${fmtDate(r.date)}</div></td>
+              <td class="td-muted">第 ${r.visitN} 次</td>
+              <td><div class="td-truncate">${esc(r.content)}</div></td>
+              <td><div class="td-mono">$${fmtMoney(r.cost)}</div></td>
+              <td>${badge(r.status)}</td>
+            </tr>`).join('')}
+        </tbody>
+      </table>`}
+    </div>
+  </div>`;
+}
+
+// ────────────────────────────────────────────
+//  RENDER: MEMBER LIST
+// ────────────────────────────────────────────
+function renderList(){
+  let members = db.members.slice();
+  if(searchQ){
+    const q = searchQ.toLowerCase();
+    members = members.filter(m=>m.name.toLowerCase().includes(q) || normalizePhone(m.phone).includes(normalizePhone(q)));
+  }
+  if(statusFilter!=='all'){
+    members = members.filter(m=>latestRec(m)?.status===statusFilter);
+  }
+  members.sort((a,b)=>(latestRec(b)?.date||'').localeCompare(latestRec(a)?.date||''));
+
+  const counts = {};
+  STATUSES.forEach(s=>{ counts[s]=db.members.filter(m=>latestRec(m)?.status===s).length; });
+
+  const allFiltered = members;
+  const allSelected = allFiltered.length > 0 && allFiltered.every(m=>bulkSelected.has(m.id));
+
+  return `
+  <div class="page-header">
+    <div class="header-left">
+      <div class="page-title">會員清單</div>
+      <div class="page-sub">共 ${db.members.length} 位會員</div>
+    </div>
+    <div class="header-actions">
+      ${selectMode ? '' : searchBox('ls-q',searchQ)}
+      <button class="btn btn-select${selectMode?' active':''}" id="toggle-select">${selectMode ? '取消選取' : '批量選取'}</button>
+      ${selectMode ? '' : `<button class="btn btn-primary" id="h-new">＋ 新增諮詢</button>`}
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="filter-row">
+      <button class="chip${statusFilter==='all'?' active':''}" data-f="all">全部 ${db.members.length}</button>
+      ${STATUSES.map(s=>`<button class="chip${statusFilter===s?' active':''}" data-f="${s}">${s} ${counts[s]||0}</button>`).join('')}
+    </div>
+    ${selectMode ? `
+    <div class="bulk-bar">
+      <span class="bulk-info">${bulkSelected.size > 0 ? `已選取 ${bulkSelected.size} 位` : '點選卡片選取會員'}</span>
+      <div class="bulk-actions">
+        <button class="btn btn-ghost btn-sm" id="bulk-all">${allSelected ? '取消全選' : '全選'}</button>
+        <button class="btn btn-danger btn-sm" id="bulk-delete" ${bulkSelected.size===0?'disabled style="opacity:.4;cursor:default;"':''}>刪除 ${bulkSelected.size>0?`(${bulkSelected.size})`:''}選取</button>
+      </div>
+    </div>` : ''}
+    ${members.length===0 ? emptyState('沒有符合的會員','🔍') : `
+    <div class="members-grid">
+      ${members.map(m=>{
+        const lr = latestRec(m);
+        const isSel = bulkSelected.has(m.id);
+        return `<div class="member-card${isSel?' selected':''}" data-mid="${m.id}">
+          ${selectMode ? `<div class="mc-checkbox"><svg width="11" height="9" viewBox="0 0 11 9" fill="none"><path d="M1 4l3 3 6-6" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></div>` : ''}
+          <div class="mc-top" style="${selectMode?'padding-left:28px;':''}">
+            <div class="mc-info">
+              ${initCircle(m.name,44)}
+              <div>
+                <div class="mc-name">${esc(m.name)}</div>
+                <div class="mc-since">加入 ${ym(m.createdAt)}</div>
+              </div>
+            </div>
+            ${lr ? badge(lr.status) : ''}
+          </div>
+          <div class="mc-phone">📞 ${esc(m.phone)}</div>
+          <div class="mc-stats">
+            <div class="mc-stat">
+              <div class="mc-stat-label">累計次數</div>
+              <div class="mc-stat-val" style="font-size:14px;margin-top:3px;">第 ${m.records.length} 次</div>
+            </div>
+            <div class="mc-stat">
+              <div class="mc-stat-label">最近維修</div>
+              <div class="mc-stat-val" style="font-size:13px;margin-top:3px;">${fmtDate(lr?.date||'')}</div>
+            </div>
+            <div class="mc-stat">
+              <div class="mc-stat-label">累計消費</div>
+              <div class="mc-stat-val" style="font-size:13px;margin-top:3px;">$${fmtMoney(totalSpent(m))}</div>
+            </div>
+          </div>
+          ${lr ? `<div class="mc-last"><div class="mc-last-label">最近維修事項</div><div class="mc-last-text">${esc(lr.content)}</div></div>` : ''}
+        </div>`;
+      }).join('')}
+    </div>`}
+  </div>`;
+}
+
+// ────────────────────────────────────────────
+//  RENDER: FORM
+// ────────────────────────────────────────────
+function renderForm(){
+  const s = F;
+  const statusBtns = STATUSES.map(st=>{
+    const p=PAL[st]; const chosen=s.status===st;
+    return `<button class="status-btn" data-st="${st}" style="background:${chosen?p.bg:'#fff'};color:${chosen?p.fg:'var(--text-3)'};border-color:${chosen?p.bg:'var(--border-input)'};">${st}</button>`;
+  }).join('');
+
+  let lookupHtml = '';
+  if(s.matched){
+    lookupHtml = `<div class="lookup-box lookup-found show">✅ 找到熟客 <strong>${esc(s.matched.name)}</strong>，這是他的第 <strong>${s.matched.records.length+1}</strong> 次維修。</div>`;
+  } else if(normalizePhone(s.phone).length>=8){
+    lookupHtml = `<div class="lookup-box lookup-new show">🆕 新客人，儲存後自動建立會員資料。</div>`;
+  }
+
+  return `
+  <div class="page-header">
+    <div class="header-left">
+      <div class="back-link" id="h-back">← 返回清單</div>
+      <div class="page-title">新增維修諮詢</div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="form-card">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">電話 <span style="font-size:12px;color:#d97706;font-weight:500;">先輸入可自動帶入熟客資料</span></label>
+          <input class="form-input mono" id="f-phone" placeholder="0912-345-678" value="${esc(s.phone)}" autocomplete="off">
+          ${lookupHtml}
+        </div>
+        <div class="form-group">
+          <label class="form-label">姓名</label>
+          <input class="form-input" id="f-name" placeholder="請輸入姓名" value="${esc(s.name)}" ${s.matched?'readonly':''}>
+        </div>
+        <div class="form-group">
+          <label class="form-label">維修日期</label>
+          <input type="date" class="form-input mono" id="f-date" value="${esc(s.date)}">
+        </div>
+        <div class="form-group">
+          <label class="form-label">第幾次維修</label>
+          <input type="number" class="form-input mono" id="f-visitn" min="1" value="${s.visitN}" ${s.matched?'readonly':''}>
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">設備型號</label>
+          <input class="form-input" id="f-device" placeholder="例：ASUS 筆電、自組桌機、MacBook" value="${esc(s.device)}">
+        </div>
+        <div class="form-group" style="grid-column:1/-1;">
+          <label class="form-label">維修金額</label>
+          <div class="input-prefix-wrap">
+            <span class="input-prefix">NT$</span>
+            <input type="number" class="form-input mono" id="f-cost" min="0" placeholder="0" value="${esc(s.cost)}">
+          </div>
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:18px;">
+        <label class="form-label">維修內容</label>
+        <textarea class="form-textarea" id="f-content" rows="3" placeholder="描述故障狀況與處理方式…">${esc(s.content)}</textarea>
+        <div class="quick-chips" id="quick-chips">
+          ${QUICK_ITEMS.map(t=>`<button class="qchip" data-t="${esc(t)}">${t}</button>`).join('')}
+        </div>
+      </div>
+      <div class="form-group" style="margin-top:18px;">
+        <label class="form-label">狀態</label>
+        <div class="form-status-row" id="form-st-row">${statusBtns}</div>
+      </div>
+      <div class="form-footer">
+        <button class="btn btn-primary" id="f-save">儲存紀錄</button>
+        <button class="btn btn-ghost" id="f-cancel">取消</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ────────────────────────────────────────────
+//  RENDER: HISTORY
+// ────────────────────────────────────────────
+function renderHistory(){
+  const m = db.members.find(x=>x.id===selectedId);
+  if(!m) return `<div class="page-body"><p>找不到此會員</p></div>`;
+
+  const sorted = m.records.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const lr = sorted[0];
+  const spent = totalSpent(m);
+
+  return `
+  <div class="page-header">
+    <div class="header-left">
+      <div class="back-link" id="h-back">← 返回清單</div>
+      <div class="history-hero">
+        <div class="hero-left">
+          ${initCircle(m.name,50)}
+          <div>
+            <div class="hero-name">${esc(m.name)}</div>
+            <div class="hero-phone">${esc(m.phone)}</div>
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn btn-ghost" id="h-edit-member">編輯資料</button>
+          <button class="btn btn-primary" id="h-add-rec">＋ 新增本次維修</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">累計維修次數</div>
+        <div class="stat-val">${m.records.length}<span class="u"> 次</span></div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">加入日期</div>
+        <div class="stat-val" style="font-size:20px;margin-top:12px;">${fmtDate(m.createdAt)}</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">累計消費</div>
+        <div class="stat-val" style="font-size:${spent>=10000?'24px':'34px'};">$${fmtMoney(spent)}</div>
+        <div class="stat-note">NT$</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">目前狀態</div>
+        <div style="margin-top:14px;">${lr ? badge(lr.status) : '—'}</div>
+      </div>
+    </div>
+    <div class="card" style="padding:14px 18px 4px;">
+      <div class="card-header" style="padding:0 0 10px;border-bottom:none;">維修時間軸</div>
+      <div class="timeline">
+        ${sorted.map((r,i)=>{
+          const p=PAL[r.status]||PAL['已完成'];
+          return `<div class="tl-row">
+            <div class="tl-left">
+              <div class="tl-dot" style="background:${p.bg};color:${p.fg};">${r.visitN}</div>
+              ${i<sorted.length-1?`<div class="tl-bar"></div>`:''}
+            </div>
+            <div class="tl-body">
+              <div class="tl-meta">
+                <span class="tl-date">${fmtDate(r.date)}</span>
+                <span class="tl-nth">第 ${r.visitN} 次</span>
+                ${badge(r.status)}
+              </div>
+              ${r.device?`<div style="font-size:11px;color:var(--text-4);margin-top:4px;">🖥 ${esc(r.device)}</div>`:''}
+              <div class="tl-desc">${esc(r.content)}</div>
+              <div class="tl-cost">費用 NT$ <b>${fmtMoney(r.cost)}</b></div>
+              <div class="tl-actions">
+                <button class="tl-btn" data-edit-r="${r.id}">✏️ 編輯</button>
+                <button class="tl-btn del" data-del-r="${r.id}">刪除</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+      </div>
+      <div style="padding:10px 0 10px;border-top:1px solid var(--border);margin-top:4px;">
+        <button class="btn btn-danger btn-sm" id="del-member-btn">🗑 刪除此會員及所有紀錄</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+// ────────────────────────────────────────────
+//  HELPERS FOR RENDER
+// ────────────────────────────────────────────
+function searchBox(id,val){
+  return `<div class="search-wrap">
+    <svg width="14" height="14" fill="none" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8" stroke="#9aa0a8" stroke-width="2.2"/><path d="M21 21l-4.35-4.35" stroke="#9aa0a8" stroke-width="2.2" stroke-linecap="round"/></svg>
+    <input id="${id}" placeholder="搜尋姓名或電話…" value="${esc(val)}">
+  </div>`;
+}
+
+function emptyState(msg, icon=''){
+  return `<div class="empty">${icon?`<div class="empty-icon">${icon}</div>`:''}
+  <div class="empty-text">${msg}</div></div>`;
+}
+
+// ────────────────────────────────────────────
+//  RENDER: INVENTORY LIST
+// ────────────────────────────────────────────
+function renderInventory(){
+  const parts = db.inventory;
+  const outCount = parts.filter(p=>p.stock<=0).length;
+  const lowCount = parts.filter(p=>p.stock>0&&p.stock<=2).length;
+  const totalVal = parts.reduce((s,p)=>{
+    const lp = p.purchases[p.purchases.length-1];
+    return s + (p.stock * (lp?.unitPrice||0));
+  },0);
+
+  return `
+  <div class="page-header">
+    <div class="header-left">
+      <div class="page-title">零件庫存</div>
+      <div class="page-sub">共 ${parts.length} 種零件${outCount>0?`・<span style="color:#c62828">${outCount} 項缺貨</span>`:''}${lowCount>0?`・<span style="color:#c27a00">${lowCount} 項庫存偏低</span>`:''}</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost" id="inv-add-part">＋ 新增零件</button>
+    </div>
+  </div>
+  <div class="page-body">
+    <div class="inv-summary">
+      <div class="inv-stat">
+        <div class="inv-stat-label">庫存品項</div>
+        <div class="inv-stat-val">${parts.length}</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-label">有庫存品項</div>
+        <div class="inv-stat-val">${parts.filter(p=>p.stock>0).length}</div>
+      </div>
+      <div class="inv-stat">
+        <div class="inv-stat-label">庫存估值 (NT$)</div>
+        <div class="inv-stat-val">${fmtMoney(totalVal)}</div>
+      </div>
+    </div>
+    <div class="card" style="overflow:auto;">
+      <table class="inv-table">
+        <thead>
+          <tr>
+            <th>名稱</th>
+            <th>庫存</th>
+            <th>最近進貨</th>
+            <th>供應商</th>
+            <th>單價</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          ${parts.map(p=>{
+            const lp = p.purchases.length>0 ? p.purchases[p.purchases.length-1] : null;
+            const badge = p.stock<=0 ? 'out' : p.stock<=2 ? 'low' : '';
+            return `<tr class="inv-row" data-pid="${p.id}">
+              <td class="inv-name">${esc(p.name)}</td>
+              <td><span class="stock-badge${badge?' '+badge:''}">${p.stock}</span></td>
+              <td style="font-family:var(--mono);font-size:13px;color:var(--text-3);">${fmtDate(lp?.date||'')}</td>
+              <td style="color:var(--text-3);">${esc(lp?.supplier||p.defaultSupplier||'—')}</td>
+              <td style="font-family:var(--mono);font-size:13px;color:var(--text-3);">${lp?.unitPrice?'$'+fmtMoney(lp.unitPrice):'—'}</td>
+              <td><button class="btn btn-ghost btn-sm inv-buy" data-pid="${p.id}" style="white-space:nowrap;">＋ 進貨</button></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+}
+
+// ────────────────────────────────────────────
+//  RENDER: INVENTORY DETAIL
+// ────────────────────────────────────────────
+function renderInvDetail(){
+  const part = db.inventory.find(p=>p.id===selectedInvId);
+  if(!part){ screen='inventory'; return renderInventory(); }
+  const purchases = part.purchases.slice().sort((a,b)=>b.date.localeCompare(a.date));
+  const totalSpentInv = purchases.reduce((s,r)=>s+r.qty*(r.unitPrice||0),0);
+  const badge = part.stock<=0?'out':part.stock<=2?'low':'';
+
+  return `
+  <div class="page-header">
+    <div class="header-left">
+      <div class="back-link" id="h-back">← 返回庫存</div>
+      <div class="page-title">${esc(part.name)}</div>
+      <div class="page-sub">共 ${purchases.length} 筆進貨記錄</div>
+    </div>
+    <div class="header-actions">
+      <button class="btn btn-ghost btn-sm" id="inv-adj">調整庫存</button>
+      <button class="btn btn-primary" id="inv-detail-buy" data-pid="${part.id}">＋ 進貨</button>
+    </div>
+  </div>
+  <div class="page-body">
+    <div style="display:flex;gap:16px;margin-bottom:18px;flex-wrap:wrap;">
+      <div class="inv-stat" style="min-width:140px;">
+        <div class="inv-stat-label">目前庫存</div>
+        <div class="inv-stat-val" style="color:${part.stock<=0?'#c62828':part.stock<=2?'#c27a00':'var(--accent)'};">${part.stock}</div>
+      </div>
+      <div class="inv-stat" style="min-width:140px;">
+        <div class="inv-stat-label">預設供應商</div>
+        <div style="font-size:16px;font-weight:700;margin-top:6px;">${esc(part.defaultSupplier||'—')}</div>
+      </div>
+      <div class="inv-stat" style="min-width:140px;">
+        <div class="inv-stat-label">累計進貨金額</div>
+        <div class="inv-stat-val">$${fmtMoney(totalSpentInv)}</div>
+      </div>
+      <div style="margin-left:auto;display:flex;align-items:center;">
+        <button class="btn btn-danger btn-sm" id="inv-del-part">刪除零件</button>
+      </div>
+    </div>
+    ${purchases.length===0 ? emptyState('尚無進貨記錄','📦') : `
+    <div class="card" style="overflow:auto;">
+      <table class="inv-table">
+        <thead><tr><th>日期</th><th>型號 / 規格</th><th>供應商</th><th>數量</th><th>單價</th><th>小計</th><th></th></tr></thead>
+        <tbody>
+          ${purchases.map(r=>`<tr>
+            <td style="font-family:var(--mono);font-size:13px;white-space:nowrap;">${fmtDate(r.date)}</td>
+            <td style="color:var(--text-2);max-width:200px;">${esc(r.model||'—')}</td>
+            <td style="color:var(--text-3);">${esc(r.supplier||'—')}</td>
+            <td style="font-family:var(--mono);">${r.qty}</td>
+            <td style="font-family:var(--mono);">$${fmtMoney(r.unitPrice)}</td>
+            <td style="font-family:var(--mono);">$${fmtMoney(r.qty*(r.unitPrice||0))}</td>
+            <td><button class="btn btn-danger btn-sm inv-del-rec" data-rid="${r.id}">刪除</button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>`}
+  </div>`;
+}
+
+// ────────────────────────────────────────────
+//  RENDER ALL
+// ────────────────────────────────────────────
+function renderAll(){
+  renderNav();
+  renderMain();
+}
+
+function renderMain(){
+  const main = document.getElementById('main');
+  if(screen==='dashboard') main.innerHTML = renderDashboard();
+  else if(screen==='list') main.innerHTML = renderList();
+  else if(screen==='form') main.innerHTML = renderForm();
+  else if(screen==='history') main.innerHTML = renderHistory();
+  else if(screen==='inventory') main.innerHTML = renderInventory();
+  else if(screen==='inv-detail') main.innerHTML = renderInvDetail();
+  bindEvents();
+}
+
+// ────────────────────────────────────────────
+//  IME-SAFE SEARCH BINDER
+// ────────────────────────────────────────────
+function bindSearch(id, onCommit){
+  const el = document.getElementById(id);
+  if(!el) return;
+  let composing = false;
+  el.addEventListener('compositionstart', ()=>{ composing = true; });
+  el.addEventListener('compositionend', e=>{
+    composing = false;
+    searchQ = e.target.value;
+    onCommit();
+  });
+  el.addEventListener('input', e=>{
+    if(composing) return;
+    searchQ = e.target.value;
+    onCommit();
+  });
+}
+
+// ────────────────────────────────────────────
+//  BIND EVENTS
+// ────────────────────────────────────────────
+function bindEvents(){
+  // common: new button
+  document.getElementById('h-new')?.addEventListener('click',()=>goNew());
+  // common: back
+  document.getElementById('h-back')?.addEventListener('click',()=>go('list'));
+
+  // dashboard search — IME-safe: only trigger on compositionend or non-composing input
+  bindSearch('ds-q', ()=>{
+    if(searchQ){ screen='list'; statusFilter='all'; renderAll(); }
+  });
+  // dashboard view all
+  document.getElementById('view-all')?.addEventListener('click',()=>go('list'));
+  // dashboard table rows
+  document.querySelectorAll('tbody tr[data-mid]').forEach(tr=>{
+    tr.addEventListener('click',()=>go('history', tr.dataset.mid));
+  });
+
+  // list search — IME-safe + preserve cursor position
+  bindSearch('ls-q', ()=>{
+    const inp = document.getElementById('ls-q');
+    const pos = inp?.selectionStart;
+    renderMain();
+    const inp2 = document.getElementById('ls-q');
+    if(inp2){ inp2.focus(); try{ inp2.setSelectionRange(pos,pos); }catch(x){} }
+  });
+  // filter chips
+  document.querySelectorAll('.chip[data-f]').forEach(c=>{
+    c.addEventListener('click',()=>{ statusFilter=c.dataset.f; renderMain(); });
+  });
+  // toggle select mode
+  document.getElementById('toggle-select')?.addEventListener('click',()=>{
+    selectMode = !selectMode;
+    bulkSelected = new Set();
+    renderMain();
+  });
+  // select all / deselect all
+  document.getElementById('bulk-all')?.addEventListener('click',()=>{
+    const visible = db.members.filter(m=>{
+      if(searchQ){ const q=searchQ.toLowerCase(); if(!m.name.toLowerCase().includes(q)&&!normalizePhone(m.phone).includes(normalizePhone(q))) return false; }
+      if(statusFilter!=='all'&&latestRec(m)?.status!==statusFilter) return false;
+      return true;
+    });
+    const allSel = visible.every(m=>bulkSelected.has(m.id));
+    if(allSel){ visible.forEach(m=>bulkSelected.delete(m.id)); }
+    else { visible.forEach(m=>bulkSelected.add(m.id)); }
+    renderMain();
+  });
+  // bulk delete
+  document.getElementById('bulk-delete')?.addEventListener('click',()=>{
+    if(bulkSelected.size===0) return;
+    const count = bulkSelected.size;
+    openConfirm(`確定要刪除選取的 ${count} 位會員及其所有維修紀錄嗎？此操作無法復原。`, ()=>{
+      db.members = db.members.filter(m=>!bulkSelected.has(m.id));
+      saveDB();
+      bulkSelected = new Set();
+      selectMode = false;
+      showToast(`✅ 已刪除 ${count} 位會員`);
+      renderMain();
+    });
+  });
+  // member cards
+  document.querySelectorAll('.member-card[data-mid]').forEach(c=>{
+    c.addEventListener('click',()=>{
+      if(selectMode){
+        const id = c.dataset.mid;
+        if(bulkSelected.has(id)) bulkSelected.delete(id);
+        else bulkSelected.add(id);
+        renderMain();
+      } else {
+        go('history', c.dataset.mid);
+      }
+    });
+  });
+
+  // form: phone lookup
+  document.getElementById('f-phone')?.addEventListener('input',e=>{
+    const ph = e.target.value;
+    const nph = normalizePhone(ph);
+    const matched = nph.length>=8 ? db.members.find(m=>normalizePhone(m.phone)===nph)||null : null;
+    F.phone = ph;
+    F.matched = matched;
+    if(matched){ F.name = matched.name; F.visitN = matched.records.length+1; }
+    const cursorPos = e.target.selectionStart;
+    renderMain();
+    const inp = document.getElementById('f-phone');
+    if(inp){ inp.focus(); try{ inp.setSelectionRange(cursorPos,cursorPos); }catch(x){} }
+  });
+  // form: capture other field changes
+  const captureField = (id, key, isNum=false) => {
+    document.getElementById(id)?.addEventListener('change',e=>{ F[key] = isNum ? e.target.value : e.target.value; });
+  };
+  captureField('f-name','name');
+  captureField('f-date','date');
+  captureField('f-visitn','visitN',true);
+  captureField('f-device','device');
+  captureField('f-cost','cost');
+  captureField('f-content','content');
+  // quick-select chips
+  document.querySelectorAll('#quick-chips .qchip').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      const ta = document.getElementById('f-content');
+      if(!ta) return;
+      const cur = ta.value.trim();
+      ta.value = cur ? cur+'、'+btn.dataset.t : btn.dataset.t;
+      F.content = ta.value;
+      ta.focus();
+    });
+  });
+  // form: status buttons
+  document.querySelectorAll('#form-st-row .status-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      F.status = btn.dataset.st;
+      document.querySelectorAll('#form-st-row .status-btn').forEach(b=>{
+        const p=PAL[b.dataset.st]; const on=b.dataset.st===F.status;
+        b.style.background=on?p.bg:'#fff'; b.style.color=on?p.fg:'var(--text-3)'; b.style.borderColor=on?p.bg:'var(--border-input)';
+      });
+    });
+  });
+  // form save
+  document.getElementById('f-save')?.addEventListener('click', submitForm);
+  document.getElementById('f-cancel')?.addEventListener('click',()=>go('list'));
+
+  // history: edit member info
+  document.getElementById('h-edit-member')?.addEventListener('click',()=>openEditMember(selectedId));
+  // history: add record
+  document.getElementById('h-add-rec')?.addEventListener('click',()=>goNew(selectedId));
+  // history: edit record
+  document.querySelectorAll('.tl-btn[data-edit-r]').forEach(btn=>{
+    btn.addEventListener('click',e=>{ e.stopPropagation(); openEdit(selectedId, btn.dataset.editR); });
+  });
+  // history: delete record
+  document.querySelectorAll('.tl-btn.del[data-del-r]').forEach(btn=>{
+    btn.addEventListener('click',e=>{
+      e.stopPropagation();
+      const m = db.members.find(x=>x.id===selectedId);
+      const r = m?.records.find(x=>x.id===btn.dataset.delR);
+      if(!r) return;
+      openConfirm(`確定要刪除「第 ${r.visitN} 次 ${fmtDate(r.date)} 的維修紀錄」嗎？此操作無法復原。`, ()=>{
+        m.records = m.records.filter(x=>x.id!==r.id);
+        if(m.records.length===0){
+          db.members = db.members.filter(x=>x.id!==m.id);
+          saveDB(); showToast('紀錄已刪除，會員同步移除'); go('list');
+        } else {
+          saveDB(); showToast('紀錄已刪除'); go('history', selectedId);
+        }
+      });
+    });
+  });
+  // history: delete member
+  document.getElementById('del-member-btn')?.addEventListener('click',()=>{
+    const m = db.members.find(x=>x.id===selectedId);
+    if(!m) return;
+    openConfirm(`確定要刪除會員「${m.name}」及全部 ${m.records.length} 筆維修紀錄嗎？此操作無法復原。`, ()=>{
+      db.members = db.members.filter(x=>x.id!==selectedId);
+      saveDB(); showToast('會員已刪除'); go('list');
+    });
+  });
+
+  // inventory events
+  if(screen==='inventory'||screen==='inv-detail') bindInventoryEvents();
+}
+
+// ────────────────────────────────────────────
+//  FORM SUBMIT
+// ────────────────────────────────────────────
+function submitForm(){
+  // read current field values
+  const phone   = (document.getElementById('f-phone')?.value||'').trim();
+  const name    = (document.getElementById('f-name')?.value||'').trim();
+  const date    = document.getElementById('f-date')?.value||today();
+  const visitN  = parseInt(document.getElementById('f-visitn')?.value)||1;
+  const device  = (document.getElementById('f-device')?.value||'').trim();
+  const cost    = parseFloat(document.getElementById('f-cost')?.value)||0;
+  const content = (document.getElementById('f-content')?.value||'').trim();
+  const status  = F.status||'維修中';
+
+  if(!name){ showToast('⚠️ 請填寫姓名'); return; }
+
+  const rec = { id:uid(), date, visitN, device, content:content||'（未填寫）', cost, status };
+  const existing = phone ? db.members.find(m=>normalizePhone(m.phone)===normalizePhone(phone)) : null;
+
+  if(existing){
+    existing.records.unshift(rec);
+  } else {
+    db.members.unshift({ id:uid(), name, phone:phone||'—', createdAt:date, records:[rec] });
+  }
+  saveDB();
+  F = { phone:'', name:'', date:today(), visitN:1, device:'', cost:'', content:'', status:'維修中', matched:null };
+  showToast('✅ 維修紀錄已儲存');
+  go('list');
+}
+
+// ────────────────────────────────────────────
+//  EDIT MODAL
+// ────────────────────────────────────────────
+let editStatus = '';
+
+function openEdit(memberId, recordId){
+  const m = db.members.find(x=>x.id===memberId);
+  const r = m?.records.find(x=>x.id===recordId);
+  if(!r) return;
+  editCtx = {memberId, recordId};
+  editStatus = r.status;
+
+  document.getElementById('e-date').value = r.date;
+  document.getElementById('e-device').value = r.device||'';
+  document.getElementById('e-content').value = r.content;
+  document.getElementById('e-cost').value = r.cost;
+
+  const row = document.getElementById('e-status-row');
+  row.innerHTML = STATUSES.map(st=>{
+    const p=PAL[st]; const on=st===r.status;
+    return `<button class="status-btn" data-st="${st}" style="background:${on?p.bg:'#fff'};color:${on?p.fg:'var(--text-3)'};border-color:${on?p.bg:'var(--border-input)'};">${st}</button>`;
+  }).join('');
+  row.querySelectorAll('.status-btn').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      editStatus = btn.dataset.st;
+      row.querySelectorAll('.status-btn').forEach(b=>{
+        const p=PAL[b.dataset.st]; const on=b.dataset.st===editStatus;
+        b.style.background=on?p.bg:'#fff'; b.style.color=on?p.fg:'var(--text-3)'; b.style.borderColor=on?p.bg:'var(--border-input)';
+      });
+    });
+  });
+
+  document.getElementById('editOverlay').classList.add('show');
+  document.getElementById('e-cancel').onclick = closeEdit;
+  document.getElementById('e-save').onclick = saveEdit;
+}
+
+function closeEdit(){ document.getElementById('editOverlay').classList.remove('show'); editCtx=null; }
+
+function saveEdit(){
+  const {memberId,recordId} = editCtx;
+  const m = db.members.find(x=>x.id===memberId);
+  const r = m?.records.find(x=>x.id===recordId);
+  if(!r) return;
+  r.date    = document.getElementById('e-date').value || r.date;
+  r.device  = document.getElementById('e-device').value.trim();
+  r.content = document.getElementById('e-content').value.trim() || r.content;
+  r.cost    = parseFloat(document.getElementById('e-cost').value)||0;
+  r.status  = editStatus;
+  saveDB();
+  closeEdit();
+  showToast('✅ 紀錄已更新');
+  go('history', memberId);
+}
+
+// ────────────────────────────────────────────
+//  EDIT MEMBER MODAL
+// ────────────────────────────────────────────
+function openEditMember(memberId){
+  const m = db.members.find(x=>x.id===memberId);
+  if(!m) return;
+  document.getElementById('em-name').value = m.name;
+  document.getElementById('em-phone').value = m.phone;
+  document.getElementById('editMemberOverlay').classList.add('show');
+  document.getElementById('em-cancel').onclick = ()=>document.getElementById('editMemberOverlay').classList.remove('show');
+  document.getElementById('em-save').onclick = ()=>{
+    const name = document.getElementById('em-name').value.trim();
+    const phone = document.getElementById('em-phone').value.trim();
+    if(!name){ showToast('⚠️ 姓名不能為空'); return; }
+    m.name = name;
+    m.phone = phone||m.phone;
+    saveDB();
+    document.getElementById('editMemberOverlay').classList.remove('show');
+    showToast('✅ 會員資料已更新');
+    go('history', memberId);
+  };
+}
+
+// ────────────────────────────────────────────
+//  CONFIRM MODAL
+// ────────────────────────────────────────────
+function openConfirm(msg, onOk){
+  document.getElementById('confirm-msg').textContent = msg;
+  document.getElementById('confirmOverlay').classList.add('show');
+  document.getElementById('confirm-ok').onclick = ()=>{
+    document.getElementById('confirmOverlay').classList.remove('show');
+    onOk();
+  };
+  document.getElementById('confirm-cancel').onclick = ()=>{
+    document.getElementById('confirmOverlay').classList.remove('show');
+  };
+}
+
+// ────────────────────────────────────────────
+//  TOAST
+// ────────────────────────────────────────────
+function showToast(msg){
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  clearTimeout(el._t);
+  el._t = setTimeout(()=>el.classList.remove('show'), 2600);
+}
+
+// ────────────────────────────────────────────
+//  BACKUP / RESTORE
+// ────────────────────────────────────────────
+function bindBackup(){
+  document.getElementById('btn-export')?.addEventListener('click', ()=>{
+    const d = today().replace(/-/g,'');
+
+    // JSON 備份
+    const jsonBlob = new Blob([JSON.stringify(db, null, 2)], {type:'application/json'});
+    const jsonUrl = URL.createObjectURL(jsonBlob);
+    const a1 = document.createElement('a');
+    a1.href = jsonUrl; a1.download = `維修系統備份_${d}.json`;
+    a1.click();
+    URL.revokeObjectURL(jsonUrl);
+
+    // CSV（Excel 用，UTF-8 BOM 避免亂碼）
+    const headers = ['姓名','電話','加入日期','第幾次','維修日期','設備型號','維修內容','金額(NT$)','狀態'];
+    const rows = [headers];
+    db.members.forEach(m=>{
+      m.records.slice().sort((a,b)=>a.date.localeCompare(b.date)).forEach(r=>{
+        rows.push([m.name, m.phone, m.createdAt, r.visitN, r.date, r.device||'', r.content, r.cost, r.status]);
+      });
+    });
+    const csv = '﻿' + rows.map(r=>r.map(c=>`"${String(c??'').replace(/"/g,'""')}"`).join(',')).join('\n');
+    const csvBlob = new Blob([csv], {type:'text/csv;charset=utf-8;'});
+    const csvUrl = URL.createObjectURL(csvBlob);
+    setTimeout(()=>{
+      const a2 = document.createElement('a');
+      a2.href = csvUrl; a2.download = `維修會員名單_${d}.csv`;
+      a2.click();
+      URL.revokeObjectURL(csvUrl);
+    }, 300);
+
+    showToast('✅ 備份 JSON + 會員名單 Excel 已下載');
+  });
+
+  document.getElementById('import-file')?.addEventListener('change', e=>{
+    const file = e.target.files[0];
+    if(!file) return;
+    const reader = new FileReader();
+    reader.onload = ev=>{
+      try{
+        const parsed = JSON.parse(ev.target.result);
+        if(!parsed.members || !Array.isArray(parsed.members)) throw new Error('格式錯誤');
+        openConfirm(`確定要用備份檔還原資料嗎？目前的 ${db.members.length} 位會員資料將被覆蓋，此操作無法復原。`, ()=>{
+          db = parsed;
+          saveDB();
+          showToast(`✅ 已還原 ${db.members.length} 位會員資料`);
+          go('dashboard');
+        });
+      } catch(err){
+        showToast('⚠️ 檔案格式不正確，請選擇正確的備份檔');
+      }
+      e.target.value = '';
+    };
+    reader.readAsText(file);
+  });
+}
+
+// ────────────────────────────────────────────
+//  PURCHASE MODAL
+// ────────────────────────────────────────────
+function openPurchaseModal(partId){
+  const part = db.inventory.find(p=>p.id===partId);
+  if(!part) return;
+  document.getElementById('pm-title').textContent = `進貨 — ${part.name}`;
+  document.getElementById('pm-date').value = today();
+  document.getElementById('pm-model').value = '';
+  document.getElementById('pm-supplier').value = part.defaultSupplier||'';
+  document.getElementById('pm-qty').value = '';
+  document.getElementById('pm-price').value = '';
+  const ov = document.getElementById('purchaseOverlay');
+  ov.classList.add('show');
+  document.getElementById('pm-cancel').onclick = ()=>ov.classList.remove('show');
+  document.getElementById('pm-save').onclick = ()=>{
+    const date = document.getElementById('pm-date').value;
+    const model = document.getElementById('pm-model').value.trim();
+    const supplier = document.getElementById('pm-supplier').value.trim();
+    const qty = parseInt(document.getElementById('pm-qty').value)||0;
+    const unitPrice = parseInt(document.getElementById('pm-price').value)||0;
+    if(!qty){ showToast('⚠️ 請輸入數量'); return; }
+    part.purchases.push({ id:uid(), date, model, supplier, qty, unitPrice });
+    part.stock += qty;
+    if(supplier && !part.defaultSupplier) part.defaultSupplier = supplier;
+    saveDB();
+    ov.classList.remove('show');
+    showToast(`✅ ${part.name} 已新增 ${qty} 件，庫存 ${part.stock} 件`);
+    renderMain();
+  };
+}
+
+// ────────────────────────────────────────────
+//  INVENTORY BIND (called from bindEvents)
+// ────────────────────────────────────────────
+function bindInventoryEvents(){
+  // row click → detail
+  document.querySelectorAll('.inv-row[data-pid]').forEach(row=>{
+    row.addEventListener('click', e=>{
+      if(e.target.closest('.inv-buy')) return;
+      selectedInvId = row.dataset.pid;
+      screen = 'inv-detail';
+      renderMain();
+    });
+  });
+  // + 進貨 button on list
+  document.querySelectorAll('.inv-buy[data-pid]').forEach(btn=>{
+    btn.addEventListener('click', e=>{ e.stopPropagation(); openPurchaseModal(btn.dataset.pid); });
+  });
+  // header: add new part
+  document.getElementById('inv-add-part')?.addEventListener('click', ()=>{
+    document.getElementById('ap-name').value='';
+    document.getElementById('ap-supplier').value='';
+    const ov=document.getElementById('addPartOverlay');
+    ov.classList.add('show');
+    document.getElementById('ap-cancel').onclick=()=>ov.classList.remove('show');
+    document.getElementById('ap-save').onclick=()=>{
+      const name=document.getElementById('ap-name').value.trim();
+      if(!name){ showToast('⚠️ 請輸入零件名稱'); return; }
+      const supplier=document.getElementById('ap-supplier').value.trim();
+      db.inventory.push({id:uid(), name, defaultSupplier:supplier, stock:0, purchases:[]});
+      saveDB();
+      ov.classList.remove('show');
+      showToast('✅ 零件已新增');
+      renderMain();
+    };
+  });
+  // detail: + 進貨
+  document.getElementById('inv-detail-buy')?.addEventListener('click', e=>{
+    openPurchaseModal(e.currentTarget.dataset.pid);
+  });
+  // detail: 調整庫存
+  document.getElementById('inv-adj')?.addEventListener('click', ()=>{
+    const part=db.inventory.find(p=>p.id===selectedInvId);
+    if(!part) return;
+    const val=prompt(`「${part.name}」目前庫存 ${part.stock} 件\n輸入新的庫存數量：`, part.stock);
+    if(val===null) return;
+    const n=parseInt(val);
+    if(isNaN(n)||n<0){ showToast('⚠️ 請輸入有效數字'); return; }
+    part.stock=n;
+    saveDB();
+    showToast(`✅ 庫存已調整為 ${n} 件`);
+    renderMain();
+  });
+  // detail: 刪除進貨記錄
+  document.querySelectorAll('.inv-del-rec[data-rid]').forEach(btn=>{
+    btn.addEventListener('click', ()=>{
+      const part=db.inventory.find(p=>p.id===selectedInvId);
+      if(!part) return;
+      const rec=part.purchases.find(r=>r.id===btn.dataset.rid);
+      if(!rec) return;
+      openConfirm(`確定要刪除這筆進貨記錄（${rec.qty} 件，$${fmtMoney(rec.unitPrice)}）嗎？庫存將同步扣除。`, ()=>{
+        part.stock=Math.max(0, part.stock-rec.qty);
+        part.purchases=part.purchases.filter(r=>r.id!==btn.dataset.rid);
+        saveDB();
+        showToast('✅ 進貨記錄已刪除');
+        renderMain();
+      });
+    });
+  });
+  // detail: 刪除零件
+  document.getElementById('inv-del-part')?.addEventListener('click', ()=>{
+    const part=db.inventory.find(p=>p.id===selectedInvId);
+    if(!part) return;
+    openConfirm(`確定要刪除「${part.name}」及所有進貨記錄嗎？`, ()=>{
+      db.inventory=db.inventory.filter(p=>p.id!==selectedInvId);
+      saveDB();
+      showToast('✅ 零件已刪除');
+      go('inventory');
+    });
+  });
+  // detail: back
+  if(screen==='inv-detail'){
+    document.getElementById('h-back')?.addEventListener('click',()=>go('inventory'));
+  }
+}
+
+// ────────────────────────────────────────────
+//  INIT
+// ────────────────────────────────────────────
+renderAll();
+bindBackup();
+</script>
+</body>
+</html>
