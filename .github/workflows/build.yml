@@ -4,6 +4,9 @@ on:
   push:
     branches: [main]
 
+permissions:
+  contents: write
+
 jobs:
   build-windows:
     runs-on: windows-latest
@@ -23,19 +26,17 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-      - name: Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: latest
-          name: 電腦維修系統 最新版
-          body: |
-            ## 下載安裝
-
-            點下方 **Assets** 裡的 `.exe` 檔案即可下載安裝。
-
-            安裝完成後直接開啟使用，不需要網路、不需要帳號。
-            資料存在本機，可透過「備份資料」功能匯出 / 還原。
-          files: dist/*.exe
-          make_latest: true
+      - name: Delete existing latest release
+        run: |
+          gh release delete latest --yes --cleanup-tag 2>$null || true
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Create Release
+        run: |
+          gh release create latest dist/*.exe `
+            --title "電腦維修系統 最新版" `
+            --notes "## 下載安裝`n`n點下方 Assets 裡的 .exe 檔案下載安裝。`n`n安裝完成後直接開啟使用，不需要網路、不需要帳號。`n資料存在本機，可透過「備份資料」功能匯出 / 還原。" `
+            --latest
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
